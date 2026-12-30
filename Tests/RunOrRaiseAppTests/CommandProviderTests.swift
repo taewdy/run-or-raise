@@ -163,6 +163,44 @@ struct CommandProviderTests {
         )
     }
 
+    @Test("a window with both a CoreGraphics and Accessibility title appears only once")
+    func windowsWithTwoTitleSources() {
+        let snapshots = RunningWindowCommandProvider.snapshots(
+            from: [[
+                kCGWindowOwnerPID as String: 101,
+                kCGWindowLayer as String: 0,
+                kCGWindowOwnerName as String: "Code",
+                kCGWindowNumber as String: 202,
+                kCGWindowName as String: "Document"
+            ]],
+            accessibilityWindows: { _ in
+                [RunningAccessibilityWindowSnapshot(windowIdentifier: 202, title: "Document")]
+            }
+        )
+        #expect(snapshots.map(\.title) == ["Document"])
+    }
+
+    @Test("Accessibility titles without IDs reconcile one-to-one with visible windows")
+    func titleOnlyWindowMatches() {
+        let snapshots = RunningWindowCommandProvider.snapshots(
+            from: [[
+                kCGWindowOwnerPID as String: 101,
+                kCGWindowLayer as String: 0,
+                kCGWindowOwnerName as String: "Code",
+                kCGWindowNumber as String: 202,
+                kCGWindowName as String: "Document"
+            ]],
+            accessibilityWindows: { _ in
+                [
+                    RunningAccessibilityWindowSnapshot(windowIdentifier: nil, title: " Document "),
+                    RunningAccessibilityWindowSnapshot(windowIdentifier: nil, title: "Document")
+                ]
+            }
+        )
+        #expect(snapshots.map(\.title) == ["Document", "Document"])
+        #expect(snapshots.allSatisfy { $0.windowIdentifier == nil })
+    }
+
     @Test("running window snapshots fall back to accessibility titles when CoreGraphics omits titles")
     func runningWindowSnapshotsUseAccessibilityTitles() {
         let snapshots = RunningWindowCommandProvider.snapshots(

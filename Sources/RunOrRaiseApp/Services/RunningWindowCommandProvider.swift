@@ -62,7 +62,6 @@ final class RunningWindowCommandProvider: CommandProviding {
         accessibilityWindows: (pid_t) -> [RunningAccessibilityWindowSnapshot]
     ) -> [RunningWindowSnapshot] {
         var accessibilityCache: [pid_t: [RunningAccessibilityWindowSnapshot]] = [:]
-        var matchedAccessibilityIdentifiers: [pid_t: Set<CGWindowID>] = [:]
 
         let coreGraphicsSnapshots = windowInfo.compactMap { info in
             makeSnapshot(from: info) { processIdentifier, windowIdentifier in
@@ -70,22 +69,49 @@ final class RunningWindowCommandProvider: CommandProviding {
                 if accessibilityCache[processIdentifier] == nil {
                     accessibilityCache[processIdentifier] = accessibilityWindows(processIdentifier)
                 }
-                let title = accessibilityCache[processIdentifier]?
+                return accessibilityCache[processIdentifier]?
                     .first { $0.windowIdentifier == windowIdentifier }?
                     .title
-                if title != nil {
-                    matchedAccessibilityIdentifiers[processIdentifier, default: []].insert(windowIdentifier)
-                }
-                return title
             }
         }
 
-        return coreGraphicsSnapshots + accessibilityOnlySnapshots(
+        let accessibilitySnapshots = accessibilitySnapshots(
             from: runningApplications,
             accessibilityWindows: accessibilityWindows,
-            accessibilityCache: &accessibilityCache,
-            matchedIdentifiers: matchedAccessibilityIdentifiers
+            accessibilityCache: &accessibilityCache
         )
+        return mergedWindows(visible: coreGraphicsSnapshots, accessible: accessibilitySnapshots)
+    }
+
+    private static func mergedWindows(
+        visible: [RunningWindowSnapshot],
+        accessible: [RunningWindowSnapshot]
+    ) -> [RunningWindowSnapshot] {
+        let visibleIDs = Dictionary(grouping: visible, by: \.processIdentifier)
+            .mapValues { Set($0.compactMap(\.windowIdentifier)) }
+        var matchedIDs: [pid_t: Set<CGWindowID>] = [:]
+        var titleCounts: [pid_t: [String: Int]] = [:]
+        let additional = accessible.filter { window in
+            let pid = window.processIdentifier
+            guard let id = window.windowIdentifier else {
+                titleCounts[pid, default: [:]][window.title, default: 0] += 1
+                return true
+            }
+            guard visibleIDs[pid]?.contains(id) == true else { return true }
+            matchedIDs[pid, default: []].insert(id)
+            return false
+        }
+
+        // Some apps expose only AX titles. Keep the focusable AX representation,
+        // pairing one window at a time so equally titled windows aren't collapsed.
+        let remaining = visible.filter { window in
+            let pid = window.processIdentifier
+            if let id = window.windowIdentifier, matchedIDs[pid]?.contains(id) == true { return true }
+            guard let count = titleCounts[pid]?[window.title], count > 0 else { return true }
+            titleCounts[pid]?[window.title] = count - 1
+            return false
+        }
+        return remaining + additional
     }
 
     private static func makeSnapshot(
@@ -138,24 +164,19 @@ final class RunningWindowCommandProvider: CommandProviding {
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
-    private static func accessibilityOnlySnapshots(
+    private static func accessibilitySnapshots(
         from runningApplications: [RunningApplicationSnapshot],
         accessibilityWindows: (pid_t) -> [RunningAccessibilityWindowSnapshot],
-        accessibilityCache: inout [pid_t: [RunningAccessibilityWindowSnapshot]],
-        matchedIdentifiers: [pid_t: Set<CGWindowID>]
+        accessibilityCache: inout [pid_t: [RunningAccessibilityWindowSnapshot]]
     ) -> [RunningWindowSnapshot] {
         visibleApplications(from: runningApplications).flatMap { app in
             if accessibilityCache[app.processIdentifier] == nil {
                 accessibilityCache[app.processIdentifier] = accessibilityWindows(app.processIdentifier)
             }
 
-            let matched = matchedIdentifiers[app.processIdentifier] ?? []
             return (accessibilityCache[app.processIdentifier] ?? []).compactMap { snapshot -> RunningWindowSnapshot? in
                 let title = snapshot.title.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !title.isEmpty else { return nil }
-                if let identifier = snapshot.windowIdentifier, matched.contains(identifier) {
-                    return nil
-                }
                 return RunningWindowSnapshot(
                     appName: app.appName,
                     bundleIdentifier: app.bundleIdentifier,
@@ -172,9 +193,9 @@ final class RunningWindowCommandProvider: CommandProviding {
         return windowInfo.compactMap { info in
             guard
                 let processIdentifier = pid(from: info[kCGWindowOwnerPID as String]),
-                seen.insert(processIdentifier).inserted,
                 let layer = int(from: info[kCGWindowLayer as String]),
-                layer == 0
+                layer == 0,
+                seen.insert(processIdentifier).inserted
             else {
                 return nil
             }

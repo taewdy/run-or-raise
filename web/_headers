@@ -1,0 +1,13 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'; connect-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/downloads/RunOrRaise-0.1.0.zip
+  Content-Disposition: attachment; filename="RunOrRaise-0.1.0.zip"
+  Content-Type: application/zip
+
+/downloads/RunOrRaise-Tabs-0.1.0.vsix
+  Content-Disposition: attachment; filename="RunOrRaise-Tabs-0.1.0.vsix"
+  Content-Type: application/octet-stream

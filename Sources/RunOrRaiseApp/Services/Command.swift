@@ -36,9 +36,11 @@ enum CommandResultType: Equatable {
     case installedApplication
     case runningApplication
     case runningWindow
+    case tab
 }
 
 enum CommandActivationTarget: Equatable {
+    case tab(TabTarget)
     case installedApplication(bundleIdentifier: String?, applicationURL: URL?)
     case runningApplication(bundleIdentifier: String?, processIdentifier: pid_t)
     case runningWindow(bundleIdentifier: String?, processIdentifier: pid_t, windowIdentifier: CGWindowID?)
@@ -166,7 +168,7 @@ final class CompositeCommandProvider: CommandProviding {
 
         for command in commands {
             switch command.resultType {
-            case .runningWindow:
+            case .runningWindow, .tab:
                 results.append(command)
             case .runningApplication:
                 guard let bundleIdentifier = command.bundleIdentifier else {

@@ -1,0 +1,2 @@
+429bbfde35a62d0fd6da3ef3b241c596fd97326da9d3af17c3b0e0a47932cfea  RunOrRaise-0.1.0.zip
+4d2839b213d53090ce468013d708be0c7978520514c4ce96d50da337db1df6e2  RunOrRaise-Tabs-0.1.0.vsix

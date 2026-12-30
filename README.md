@@ -1,12 +1,10 @@
 # <img src="web/mark.svg" width="40" height="40" alt=""> RunOrRaise for Mac
 
-RunOrRaise is a native macOS window switcher and app launcher by MSX Software. Press **Command–Shift–Space** to find a window by title or launch an app. In the Mac download, press **Tab** to search open tabs across Chrome, iTerm2 and VS Code.
+RunOrRaise is a native macOS window switcher and app launcher by MSX Software. Press **Command–Shift–Space** to find a window by title or launch an app. Press **Tab** to search open tabs across Chrome, iTerm2 and VS Code.
 
 **[Download RunOrRaise 0.1.0 for Mac](https://runorraise.msxsoftware.com/downloads/RunOrRaise-0.1.0.zip)** · [Try the interactive demo](https://runorraise.msxsoftware.com/#demo) · [Tab search guide](https://runorraise.msxsoftware.com/tab-search) · [SHA-256 checksums](https://runorraise.msxsoftware.com/downloads/SHA256SUMS.txt)
 
 The Mac app requires **macOS 14 or later**. The universal ZIP contains a Developer ID–signed, Apple-notarized app for Apple silicon and Intel Macs.
-
-> The [published download](https://runorraise.msxsoftware.com/) includes tab search. The Swift source currently on `main` builds the app and window launcher only.
 
 ## How do I install RunOrRaise?
 
@@ -83,17 +81,7 @@ SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" scripts/build-app.sh
 
 Stable signing matters for Accessibility permission. If macOS still reports RunOrRaise as untrusted after a rebuild, remove the old entry from Accessibility settings and add the current `.build/RunOrRaise.app` again.
 
-## Architecture
-
-- `AppCoordinator` wires services and controllers.
-- `CarbonGlobalHotKeyService` owns global hotkey registration.
-- `StatusItemController` owns the menu bar item and menu.
-- `CommandPaletteWindowController` owns the floating AppKit panel and keyboard handling.
-- `CommandPaletteView` and `CommandPaletteViewModel` keep SwiftUI rendering separate from launcher behavior.
-- `FuzzyCommandMatcher` ranks and highlights command results.
-- `NSWorkspaceLauncher` executes app launch, app activation, and window focus behavior.
-
-Tests cover command providers, fuzzy search, usage ranking, palette view-model behavior, keyboard handling, activation decisions, installed-app caching, and usage persistence.
+See the [development guide](DEVELOPMENT.md) for the [app architecture](DEVELOPMENT.md#architecture), [adding a tab provider](DEVELOPMENT.md#implementing-a-different-integration), [building the VS Code extension](DEVELOPMENT.md#build-the-vs-code-extension), release packaging and website tests.
 
 ## Limitations
 

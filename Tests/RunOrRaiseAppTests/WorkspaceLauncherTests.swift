@@ -125,7 +125,7 @@ struct WorkspaceLauncherTests {
         ))
 
         #expect(result == .activatedApplication)
-        #expect(app.activationOptions == [.activateIgnoringOtherApps])
+        #expect(app.activationOptions == [])
         #expect(workspace.openedApplicationURLs.isEmpty)
     }
 
@@ -149,7 +149,7 @@ struct WorkspaceLauncherTests {
         ))
 
         #expect(result == .activatedApplication)
-        #expect(app.activationOptions == [.activateIgnoringOtherApps])
+        #expect(app.activationOptions == [])
     }
 
     @MainActor
@@ -172,7 +172,7 @@ struct WorkspaceLauncherTests {
         ))
 
         #expect(result == .activatedApplication)
-        #expect(app.activationOptions == [.activateIgnoringOtherApps])
+        #expect(app.activationOptions == [])
     }
 
     @MainActor

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://runorraise.msxsoftware.com/sitemap.xml

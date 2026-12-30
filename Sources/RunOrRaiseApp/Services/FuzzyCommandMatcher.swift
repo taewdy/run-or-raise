@@ -537,6 +537,8 @@ private extension LauncherCommand {
         }
 
         switch activationTarget {
+        case .tab(let target):
+            return target.bundleIdentifier == currentApplication.bundleIdentifier
         case .installedApplication(let bundleIdentifier, _):
             return bundleIdentifier == currentApplication.bundleIdentifier
         case .runningApplication(let bundleIdentifier, let processIdentifier),
@@ -576,6 +578,8 @@ private extension Array where Element == SearchableCommandField {
 extension LauncherCommand {
     var usageIdentity: String {
         switch activationTarget {
+        case .tab:
+            return "tab:\(id)"
         case .installedApplication(let bundleIdentifier, let applicationURL):
             if let bundleIdentifier { return "app:bundle:\(bundleIdentifier)" }
             if let applicationURL { return "app:path:\(applicationURL.standardizedFileURL.path)" }

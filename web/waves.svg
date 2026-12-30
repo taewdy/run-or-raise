@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="stroke" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#9873fc" stop-opacity="0"/><stop offset=".2" stop-color="#887ffe" stop-opacity=".14"/>
+      <stop offset=".57" stop-color="#b688fd" stop-opacity=".66"/><stop offset=".8" stop-color="#9392ff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#756af9" stop-opacity=".4"/>
+    </linearGradient>
+    <path id="line" d="M380 856C843 856 754 216 1067 226S1465 539 1830 -5" stroke="url(#stroke)" stroke-width="1"/>
+    <g id="fan">
+      <use href="#line"/><use href="#line" transform="rotate(1 1190 430)"/><use href="#line" transform="rotate(2 1190 430)"/>
+      <use href="#line" transform="rotate(3 1190 430)"/><use href="#line" transform="rotate(4 1190 430)"/>
+    </g>
+    <g id="wave">
+      <use href="#fan"/><use href="#fan" transform="rotate(5 1190 430)"/><use href="#fan" transform="rotate(10 1190 430)"/>
+      <use href="#fan" transform="rotate(15 1190 430)"/><use href="#fan" transform="rotate(20 1190 430)"/>
+    </g>
+  </defs>
+  <use href="#wave" opacity=".78" transform="translate(-10 -65) rotate(-11 1190 430)"/>
+  <use href="#wave" opacity=".52" transform="translate(80 995) scale(1 -1) rotate(10 1190 430)"/>
+</svg>

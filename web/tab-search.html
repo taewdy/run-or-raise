@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search Chrome, iTerm2 and VS Code Tabs on Mac | RunOrRaise</title>
+  <meta name="description" content="Press Command–Shift–Space, then Tab, to search open tabs on Mac with RunOrRaise. Set up Chrome, iTerm2 and VS Code and find missing tabs.">
+  <meta name="theme-color" content="#0b0b13">
+  <link rel="canonical" href="https://runorraise.msxsoftware.com/tab-search">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="RunOrRaise">
+  <meta property="og:title" content="Search Chrome, iTerm2 and VS Code Tabs on Mac | RunOrRaise">
+  <meta property="og:description" content="Press Command–Shift–Space, then Tab, to search open tabs on Mac with RunOrRaise. Set up Chrome, iTerm2 and VS Code and find missing tabs.">
+  <meta property="og:url" content="https://runorraise.msxsoftware.com/tab-search">
+  <meta property="og:image" content="https://runorraise.msxsoftware.com/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunOrRaise for Mac — Find the right window or tab.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to search open tabs on a Mac with RunOrRaise",
+    "url": "https://runorraise.msxsoftware.com/tab-search",
+    "about": { "@id": "https://runorraise.msxsoftware.com/#app", "@type": "SoftwareApplication", "name": "RunOrRaise" },
+    "author": { "@type": "Organization", "name": "MSX Software" },
+    "image": "https://runorraise.msxsoftware.com/preview.png",
+    "inLanguage": "en"
+  }
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><img src="/mark.svg" alt="" width="38" height="38">RunOrRaise</a>
+    <nav aria-label="Main"><a href="/#guide">Shortcuts</a><a href="/#privacy">Privacy</a><a href="/#install">Install</a></nav>
+  </header>
+  <main>
+    <article class="manual">
+      <div class="reading">
+        <span class="eyebrow"><span></span> RunOrRaise for Mac · Guide</span>
+        <h1>How to search <em>open tabs</em> on a Mac with RunOrRaise</h1>
+        <p>With <a href="/#install">RunOrRaise</a> running, press <strong>Command–Shift–Space</strong>, then <kbd>Tab</kbd>. Type part of a page title, file name or folder. Use <kbd>↑</kbd> and <kbd>↓</kbd> to select a result and press <kbd>Return</kbd> to switch to that tab.</p>
+        <p>You can search Chrome, iTerm2 and Visual Studio Code together. You don’t need to type the app name. Matches from the app you were using appear first.</p>
+      </div>
+      <section class="reading">
+        <h2>What can I type?</h2>
+        <p>Try <strong>notes</strong> in the <a href="/#demo">interactive demo</a>. You’ll see the “Launch notes” window. Press <kbd>Tab</kbd> in the search field and the same query finds “Design review notes” in Chrome and “Notes.swift” in VS Code.</p>
+        <dl>
+          <div><dt>Google Chrome</dt><dd>Page title or domain, such as <strong>github.com</strong></dd></div>
+          <div><dt>iTerm2</dt><dd>Tab title, active session name or current folder, such as <strong>backend</strong></dd></div>
+          <div><dt>VS Code</dt><dd>Open text file, path or workspace, such as <strong>Notes.swift</strong></dd></div>
+        </dl>
+        <p>In the Mac app, press <kbd>Tab</kbd> again to return to apps and windows with your query intact. Repeating Command–Shift–Space moves down one result. Each time you reopen the palette it starts with apps and windows.</p>
+      </section>
+      <section id="permissions" class="reading">
+        <h2>Why is a tab missing?</h2>
+        <p>RunOrRaise checks for open tabs when you enter tab search. If you opened a tab or changed a permission, press <kbd>Tab</kbd> twice while in tab search to refresh the list.</p>
+        <h3 id="chrome">Google Chrome</h3>
+        <p>Open a regular Chrome window and enter tab search. Allow RunOrRaise to control Google Chrome when macOS asks. You can review this in System Settings → Privacy &amp; Security → Automation → RunOrRaise. Incognito windows are excluded.</p>
+        <h3 id="iterm2">iTerm2</h3>
+        <p>Allow iTerm2 under the same Automation settings. Each tab appears once, even with split panes. Only the active pane supplies the session name and folder. If iTerm2 doesn’t report a folder, try the tab title. RunOrRaise doesn’t read terminal output or command history.</p>
+        <h3 id="vscode">Visual Studio Code</h3>
+        <p><a href="/#vscode">Install the RunOrRaise Tabs extension</a> in VS Code 1.100 or later and reload open editor windows. It shares text tab names, paths and workspace names over a local connection on your Mac. File contents stay in the editor. Terminals, notebooks and diff views are excluded.</p>
+      </section>
+      <section class="reading">
+        <h2>Can I add another app?</h2>
+        <p>Browsers that support Chrome’s macOS scripting interface can be added with a <a href="https://github.com/taewdy/run-or-raise#adding-a-chrome-compatible-browser">browser configuration file</a>. Other apps need a dedicated integration. You can still <a href="/#guide">search their windows by title</a>.</p>
+        <p>RunOrRaise keeps tab selections out of its local usage history. <a href="/#privacy">Read about privacy and permissions</a>.</p>
+      </section>
+      <a href="/#release" class="primary">Get RunOrRaise for Mac <span aria-hidden="true">→</span></a>
+    </article>
+  </main>
+  <footer><span>MSX Software</span><a href="mailto:hello@msxsoftware.com">hello@msxsoftware.com ↗</a></footer>
+</body>
+</html>

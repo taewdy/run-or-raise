@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunOrRaise – Mac Window Switcher and Tab Search</title>
+  <meta name="description" content="Switch Mac windows by title, launch apps and search open tabs in Chrome, iTerm2 and VS Code. Download RunOrRaise for macOS 14 or later.">
+  <meta name="theme-color" content="#0b0b13">
+  <link rel="canonical" href="https://runorraise.msxsoftware.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RunOrRaise">
+  <meta property="og:title" content="RunOrRaise – Mac Window Switcher and Tab Search">
+  <meta property="og:description" content="Switch Mac windows by title, launch apps and search open tabs in Chrome, iTerm2 and VS Code. Download RunOrRaise for macOS 14 or later.">
+  <meta property="og:url" content="https://runorraise.msxsoftware.com/">
+  <meta property="og:image" content="https://runorraise.msxsoftware.com/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunOrRaise for Mac — Find the right window or tab.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://runorraise.msxsoftware.com/#app",
+    "name": "RunOrRaise",
+    "url": "https://runorraise.msxsoftware.com/",
+    "description": "RunOrRaise is a macOS window switcher and app launcher that searches window titles and open tabs in Chrome, iTerm2 and VS Code.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "macOS 14 or later",
+    "processorRequirements": "Apple silicon or Intel",
+    "softwareVersion": "0.1.0",
+    "downloadUrl": "https://runorraise.msxsoftware.com/downloads/RunOrRaise-0.1.0.zip",
+    "image": "https://runorraise.msxsoftware.com/mark.svg",
+    "sameAs": "https://github.com/taewdy/run-or-raise",
+    "publisher": { "@type": "Organization", "name": "MSX Software" }
+  }
+  </script>
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><img src="/mark.svg" alt="" width="38" height="38">RunOrRaise</a>
+    <nav aria-label="Main"><a href="#guide">Shortcuts</a><a href="/tab-search">Tab search</a><a href="#privacy">Privacy</a><a href="https://github.com/taewdy/run-or-raise">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <div class="eyebrow"><span></span> Native for macOS</div>
+        <h1 id="title">Find the right <br>window <em>or tab.</em></h1>
+        <p>RunOrRaise is a Mac window switcher and app launcher. Press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> to search by window title or app name. Press <kbd>Tab</kbd> to search open tabs.</p>
+        <div id="release">
+          <a class="primary" href="/downloads/RunOrRaise-0.1.0.zip" download>Download for Mac <span aria-hidden="true">↓</span></a>
+          <small>v0.1.0 &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple silicon and Intel</small>
+          <a href="#install" class="setup">Installation &amp; VS Code extension ↓</a>
+        </div>
+      </div>
+      <div class="preview" id="demo">
+        <div class="palette">
+          <div class="search">
+            <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+            <input id="query" type="text" placeholder="Search apps and windows…" autocomplete="off" spellcheck="false" maxlength="60" aria-label="Search example apps and windows" aria-describedby="demo-note">
+            <button id="tabs" aria-pressed="false" type="button"><span aria-hidden="true">⇥</span> Tabs</button>
+          </div>
+          <div id="results" aria-label="Example results"></div>
+          <div class="hint"><span id="status" role="status">Example results</span><span><b>↑ ↓</b> Move &nbsp; <b>↵</b> Select</span></div>
+        </div>
+        <p id="demo-note">Interactive demo · Try “notes” and switch to Tabs.</p>
+        <noscript>This demo uses JavaScript. The Mac app runs independently.</noscript>
+      </div>
+    </section>
+    <section id="guide" class="guide">
+      <div class="reading"><span class="eyebrow">Keyboard guide</span><h2>How do I switch Mac windows by title?</h2>
+        <p>Press Command–Shift–Space and type part of a window title, such as <strong>README</strong>. Use the arrow keys to pick a match and press Return to focus it. If several apps have a README open, type <strong>Code README</strong> to narrow the results.</p>
+        <p>Only remember the file name? <a href="/tab-search">Search tabs in Chrome, iTerm2 and VS Code</a> without clearing your query.</p>
+      </div>
+      <dl>
+        <div><dt>Open the palette or move down</dt><dd><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Space</kbd></dd></div>
+        <div><dt>Switch to tabs and keep your search</dt><dd><kbd>Tab</kbd></dd></div>
+        <div><dt>Move through results</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd></div>
+        <div><dt>Open the selection</dt><dd><kbd>Return</kbd></dd></div>
+        <div><dt>Close the palette</dt><dd><kbd>Esc</kbd></dd></div>
+      </dl>
+    </section>
+    <section id="install" class="guide">
+      <div class="reading"><span class="eyebrow">Get started</span><h2>Install RunOrRaise <br>for Mac.</h2>
+        <h3>Will it run on my Mac?</h3>
+        <p>RunOrRaise 0.1.0 supports macOS 14 or later. The same download runs on Apple silicon and Intel Macs.</p>
+      </div>
+      <div class="reading" id="installation">
+        <h3>Install the Mac app</h3>
+        <p><a href="/downloads/RunOrRaise-0.1.0.zip" download>Download RunOrRaise 0.1.0</a>, unzip it and drag RunOrRaise into Applications. Open it and press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> to bring up the palette. If you already have a development build running, quit it first.</p>
+        <p>The Mac app is signed with Developer ID and notarized by Apple. <a href="/downloads/SHA256SUMS.txt">Check download hashes</a>.</p>
+        <h3 id="vscode">Add VS Code tabs</h3>
+        <p><a href="/downloads/RunOrRaise-Tabs-0.1.0.vsix" download>Download the optional VS Code extension</a>. In VS Code 1.100 or later, press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>P</kbd>, choose <strong>Extensions: Install from VSIX…</strong> and select the downloaded file. Reload any open editor windows.</p>
+        <p>Chrome and iTerm2 work without extensions. <a href="/tab-search#permissions">Check tab search permissions</a>.</p>
+      </div>
+    </section>
+    <section id="privacy" class="guide">
+      <div><span class="eyebrow">Privacy</span><h2>Search stays <br>on your Mac.</h2></div>
+      <div class="reading">
+        <h3>What does RunOrRaise save?</h3>
+        <p>RunOrRaise keeps an app index and selection history on your Mac to rank results. Tab selections stay out of that history. This demo uses sample data and searches it in your browser.</p>
+        <h3>Why does RunOrRaise need Accessibility?</h3>
+        <p>Accessibility lets RunOrRaise focus a specific window. Enable it in System Settings → Privacy &amp; Security → Accessibility. You can launch and activate apps without it.</p>
+        <p>Tab search uses Automation for Chrome and iTerm2 and a local extension for VS Code. Chrome incognito windows are excluded from tab search.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>MSX Software</span><a href="mailto:hello@msxsoftware.com">hello@msxsoftware.com ↗</a></footer>
+</body>
+</html>

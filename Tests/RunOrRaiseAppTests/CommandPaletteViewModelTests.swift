@@ -602,6 +602,119 @@ struct CommandPaletteViewModelTests {
         #expect(viewModel.resultItems[2].subtitle == "Window in Notes")
     }
 
+    @Test("Tab preserves the query, scopes results and prefers the previous app")
+    func toggleTabSearch() async throws {
+        let app = LauncherCommand(title: "Main", subtitle: "App")
+        let browser = ChromiumTabProvider.chrome.command(
+            for: AppTab(id: "4", containerID: "3", title: "main", detail: "example.org")
+        )
+        let editor = VSCodeTabProvider().command(
+            for: AppTab(id: "a", containerID: "test", title: "main.swift", detail: "Project")
+        )
+        let launcher = RecordingWorkspaceLauncher()
+        let usage = RecordingCommandUsageStore()
+        let model = CommandPaletteViewModel(
+            commandIndex: InMemoryCommandIndex(commands: [app], usageStore: usage),
+            launcher: launcher, onCommandRun: {},
+            loadTabs: { TabSnapshot(commands: [browser, editor]) }
+        )
+        model.paletteOpened(currentApplication: CurrentApplicationContext(
+            bundleIdentifier: "com.microsoft.VSCode", processIdentifier: nil
+        ))
+        model.query = "main"
+        #expect(model.results.map(\.command) == [app])
+        model.toggleMode()
+        try await waitUntil { !model.isLoading }
+        #expect(model.mode == .tabs)
+        #expect(model.query == "main")
+        #expect(model.results.map(\.command) == [editor, browser])
+        #expect(model.selectedCommandID == editor.id)
+        model.selectNext()
+        await model.runSelectedCommand()
+        #expect(launcher.openedCommands == [browser])
+        #expect(usage.recordedIdentities.isEmpty)
+        model.query = "example.org"
+        #expect(model.results.map(\.command) == [browser])
+        model.toggleMode()
+        #expect(model.query == "example.org")
+        #expect(model.results.isEmpty)
+        model.query = "main"
+        #expect(model.results.map(\.command) == [app])
+        model.toggleMode()
+        model.paletteOpened()
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(model.mode == .apps)
+        #expect(model.query.isEmpty)
+        #expect(model.results.map(\.command) == [app])
+    }
+
+    @Test("a late tab load cannot replace normal results or launch an app in tab mode")
+    func cancelTabLoad() async throws {
+        let app = LauncherCommand(title: "Mail", subtitle: "App")
+        let launcher = RecordingWorkspaceLauncher()
+        let model = CommandPaletteViewModel(
+            commandIndex: InMemoryCommandIndex(commands: [app]),
+            launcher: launcher, onCommandRun: {},
+            loadTabs: {
+                try? await Task.sleep(for: .milliseconds(30))
+                return TabSnapshot(commands: [])
+            }
+        )
+        model.query = "mail"
+        model.toggleMode()
+        #expect(model.shouldShowLoadingState)
+        await model.runSelectedCommand()
+        #expect(launcher.openedCommands.isEmpty)
+        model.toggleMode()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(model.results.map(\.command) == [app])
+        #expect(!model.isLoading)
+    }
+
+    @Test("a closed tab refreshes the list in place and does not dismiss the palette")
+    func refreshMissingTab() async throws {
+        let tab = ChromiumTabProvider.chrome.command(
+            for: AppTab(id: "2", containerID: "1", title: "Mail", detail: "example.org")
+        )
+        let launcher = RecordingWorkspaceLauncher()
+        launcher.result = .tabUnavailable
+        var closed = false
+        let model = CommandPaletteViewModel(
+            commandIndex: InMemoryCommandIndex(commands: []),
+            launcher: launcher, onCommandRun: { closed = true },
+            loadTabs: { TabSnapshot(commands: [tab]) }
+        )
+        model.query = "mail"
+        model.toggleMode()
+        try await waitUntil { !model.isLoading }
+        await model.runSelectedCommand()
+        #expect(model.isLoading)
+        try await waitUntil { !model.isLoading }
+        #expect(!closed)
+        #expect(model.mode == .tabs)
+        #expect(model.query == "mail")
+        #expect(model.message == WorkspaceLaunchResult.tabUnavailable.userMessage)
+        model.cancelRefresh()
+        #expect(model.results.isEmpty)
+    }
+
+    @Test("a late launch cannot dismiss a newly opened palette")
+    func staleLaunchCompletion() async throws {
+        let launcher = RecordingWorkspaceLauncher()
+        launcher.delayUntilResumed = true
+        var closed = false
+        let model = CommandPaletteViewModel(
+            commandIndex: InMemoryCommandIndex(commands: [LauncherCommand(title: "Mail", subtitle: "App")]),
+            launcher: launcher, onCommandRun: { closed = true }
+        )
+        let task = Task { await model.runSelectedCommand() }
+        try await waitUntil { !launcher.openedCommands.isEmpty }
+        model.paletteOpened()
+        launcher.resume()
+        await task.value
+        #expect(!closed)
+    }
+
     @Test("empty state reflects whether a query is active")
     func emptyStateReflectsQuery() {
         let viewModel = CommandPaletteViewModel(

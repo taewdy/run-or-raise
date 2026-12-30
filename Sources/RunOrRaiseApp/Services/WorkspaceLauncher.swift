@@ -55,13 +55,14 @@ enum WorkspaceLaunchResult: Equatable {
     case activatedApplication
     case focusedWindow
     case accessibilityPermissionRequired
+    case tabUnavailable
     case targetUnavailable
 
     var didCompleteSelection: Bool {
         switch self {
         case .openedApplication, .activatedApplication, .focusedWindow:
             return true
-        case .accessibilityPermissionRequired, .targetUnavailable:
+        case .accessibilityPermissionRequired, .targetUnavailable, .tabUnavailable:
             return false
         }
     }
@@ -72,6 +73,8 @@ enum WorkspaceLaunchResult: Equatable {
             return nil
         case .accessibilityPermissionRequired:
             return "Accessibility permission is required to focus that window."
+        case .tabUnavailable:
+            return "Couldn’t focus that tab. The tab list has been refreshed."
         case .targetUnavailable:
             return "That app or window is no longer available."
         }
@@ -79,6 +82,7 @@ enum WorkspaceLaunchResult: Equatable {
 }
 
 enum CommandActivationDecision: Equatable {
+    case focusTab(TabTarget)
     case openInstalledApplication(bundleIdentifier: String?, applicationURL: URL?)
     case activateRunningApplication(bundleIdentifier: String?, processIdentifier: pid_t)
     case focusRunningWindow(bundleIdentifier: String?, processIdentifier: pid_t, windowIdentifier: CGWindowID)
@@ -92,6 +96,8 @@ enum CommandActivationDecider {
         isAccessibilityTrusted: Bool
     ) -> CommandActivationDecision {
         switch command.activationTarget {
+        case .tab(let target):
+            return .focusTab(target)
         case .installedApplication(let bundleIdentifier, let applicationURL):
             return .openInstalledApplication(bundleIdentifier: bundleIdentifier, applicationURL: applicationURL)
         case .runningApplication(let bundleIdentifier, let processIdentifier):
@@ -125,7 +131,7 @@ enum CommandActivationDecider {
 @MainActor
 final class NSWorkspaceLauncher: WorkspaceLaunching {
     private let workspace: WorkspaceApplicationLaunching
-    private let activationOptions: NSApplication.ActivationOptions = [.activateIgnoringOtherApps]
+    private let activationOptions: NSApplication.ActivationOptions = []
 
     init(workspace: WorkspaceApplicationLaunching = SystemWorkspaceApplicationLauncher()) {
         self.workspace = workspace
@@ -136,6 +142,8 @@ final class NSWorkspaceLauncher: WorkspaceLaunching {
             for: command,
             isAccessibilityTrusted: AXIsProcessTrusted()
         ) {
+        case .focusTab(let target):
+            return await target.focus() ? .focusedWindow : .tabUnavailable
         case .openInstalledApplication(let bundleIdentifier, let applicationURL):
             return await openInstalledApplication(bundleIdentifier: bundleIdentifier, applicationURL: applicationURL)
         case .activateRunningApplication(let bundleIdentifier, let processIdentifier):

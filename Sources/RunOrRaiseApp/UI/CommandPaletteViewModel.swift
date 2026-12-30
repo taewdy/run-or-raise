@@ -11,6 +11,11 @@ struct CommandPaletteResultItem: Identifiable, Equatable {
     let matchedRanges: [CommandMatchedRange]
 }
 
+enum PaletteMode {
+    case apps
+    case tabs
+}
+
 @MainActor
 final class CommandPaletteViewModel: ObservableObject {
     @Published var query = "" {
@@ -20,7 +25,14 @@ final class CommandPaletteViewModel: ObservableObject {
     @Published var selectedCommandID: LauncherCommand.ID?
     @Published private(set) var resultsRevision = 0
     @Published private(set) var selectionRevision = 0
-    @Published private(set) var isLoading = false
+    @Published private(set) var mode = PaletteMode.apps
+    @Published private var appsLoading = false
+    @Published private var tabsLoading = false
+    @Published private var tabs = TabSnapshot(commands: [])
+
+    var isLoading: Bool { mode == .apps ? appsLoading : tabsLoading }
+    var message: String? { launchMessage ?? (mode == .tabs ? tabs.message : nil) }
+
     @Published private(set) var launchMessage: String?
 
     private let commandIndex: CommandIndex
@@ -29,6 +41,9 @@ final class CommandPaletteViewModel: ObservableObject {
     private let onClose: () -> Void
     private let refreshFreshnessInterval: TimeInterval
     private let now: () -> Date
+    private let loadTabs: @Sendable () async -> TabSnapshot
+    private var tabTask: Task<Void, Never>?
+    private var launchID: UUID?
     private var refreshTask: Task<Void, Never>?
     private var refreshGeneration = 0
     private var currentApplication: CurrentApplicationContext?
@@ -40,7 +55,8 @@ final class CommandPaletteViewModel: ObservableObject {
         onCommandRun: @escaping () -> Void,
         onClose: @escaping () -> Void = {},
         refreshFreshnessInterval: TimeInterval = 10,
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = Date.init,
+        loadTabs: @escaping @Sendable () async -> TabSnapshot = TabProviderConfiguration.loadTabs
     ) {
         self.commandIndex = commandIndex
         self.launcher = launcher
@@ -48,6 +64,7 @@ final class CommandPaletteViewModel: ObservableObject {
         self.onClose = onClose
         self.refreshFreshnessInterval = refreshFreshnessInterval
         self.now = now
+        self.loadTabs = loadTabs
         self.results = commandIndex.searchResults("")
         self.selectedCommandID = results.first?.id
     }
@@ -58,7 +75,7 @@ final class CommandPaletteViewModel: ObservableObject {
 
     var emptyStateText: String {
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "No apps or windows indexed"
+            return mode == .tabs ? "No open tabs found" : "No apps or windows indexed"
         }
         return "No matches for \"\(query)\""
     }
@@ -68,7 +85,7 @@ final class CommandPaletteViewModel: ObservableObject {
     }
 
     var shouldShowLoadingState: Bool {
-        isLoading && results.isEmpty && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        isLoading && results.isEmpty && (mode == .tabs || query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     var shouldShowEmptyState: Bool {
@@ -80,15 +97,17 @@ final class CommandPaletteViewModel: ObservableObject {
     }
 
     func paletteOpened(currentApplication: CurrentApplicationContext? = nil) {
+        endTabSearch()
+        launchID = nil
         self.currentApplication = currentApplication
         refreshTask?.cancel()
         resetQueryAndResults()
         let hasVisibleResults = !results.isEmpty
-        isLoading = !hasVisibleResults
+        appsLoading = !hasVisibleResults
 
         guard shouldRefreshOnOpen(hasVisibleResults: hasVisibleResults) else {
             refreshTask = nil
-            isLoading = false
+            appsLoading = false
             return
         }
 
@@ -107,14 +126,57 @@ final class CommandPaletteViewModel: ObservableObject {
         return now().timeIntervalSince(lastRefreshDate) >= refreshFreshnessInterval
     }
 
+    func toggleMode() {
+        launchID = nil
+        if mode == .tabs {
+            endTabSearch()
+            updateResults()
+            return
+        }
+
+        mode = .tabs
+        refreshTabs()
+    }
+
+    private func refreshTabs(message: String? = nil) {
+        tabs = TabSnapshot(commands: [])
+        tabsLoading = true
+        updateResults()
+        tabTask = Task { [weak self, loadTabs] in
+            guard !Task.isCancelled else { return }
+            let snapshot = await loadTabs()
+            guard !Task.isCancelled, let self else { return }
+            self.tabs = snapshot
+            self.tabsLoading = false
+            self.updateResults()
+            self.launchMessage = message
+            self.tabTask = nil
+        }
+    }
+
+    private func endTabSearch() {
+        tabTask?.cancel()
+        tabTask = nil
+        tabsLoading = false
+        tabs = TabSnapshot(commands: [])
+        mode = .apps
+    }
+
     func cancelRefresh() {
+        launchID = nil
+        if mode == .tabs {
+            endTabSearch()
+            updateResults()
+        }
         refreshTask?.cancel()
         refreshTask = nil
         refreshGeneration += 1
-        isLoading = false
+        appsLoading = false
     }
 
     func reset() {
+        launchID = nil
+        endTabSearch()
         resetQueryAndResults()
     }
 
@@ -127,12 +189,22 @@ final class CommandPaletteViewModel: ObservableObject {
     }
 
     func runSelectedCommand() async {
-        guard let selectedCommand else { return }
+        guard launchID == nil, let selectedCommand else { return }
+        let id = UUID()
+        launchID = id
         let result = await launcher.openOrRaise(selectedCommand)
+        guard launchID == id else { return }
+        launchID = nil
+        if result == .tabUnavailable, mode == .tabs {
+            refreshTabs(message: result.userMessage)
+            return
+        }
         launchMessage = result.userMessage
         guard result.didCompleteSelection else { return }
 
-        commandIndex.recordSelection(selectedCommand)
+        if selectedCommand.resultType != .tab {
+            commandIndex.recordSelection(selectedCommand)
+        }
         onCommandRun()
     }
 
@@ -168,7 +240,12 @@ final class CommandPaletteViewModel: ObservableObject {
         let previousSelection = selectedCommandID
         let previousSelectionIdentity = selectedCommand?.usageIdentity
         launchMessage = nil
-        results = commandIndex.searchResults(query, currentApplication: currentApplication)
+        switch mode {
+        case .apps:
+            results = commandIndex.searchResults(query, currentApplication: currentApplication)
+        case .tabs:
+            results = tabs.results(for: query, preferredApp: currentApplication?.bundleIdentifier)
+        }
         if preservingSelection,
            let preservedSelectionID = preservedSelectionID(
                matching: previousSelection,
@@ -212,8 +289,8 @@ final class CommandPaletteViewModel: ObservableObject {
         guard !Task.isCancelled, generation == refreshGeneration else { return }
         commandIndex.replaceCommands(with: refreshedCommands)
         lastRefreshDate = now()
-        updateResults(preservingSelection: true)
-        isLoading = false
+        if mode == .apps { updateResults(preservingSelection: true) }
+        appsLoading = false
         refreshTask = nil
     }
 }
@@ -243,6 +320,8 @@ private extension CommandResultType {
             return "RUNNING"
         case .runningWindow:
             return "WINDOW"
+        case .tab:
+            return "TAB"
         }
     }
 
@@ -254,6 +333,8 @@ private extension CommandResultType {
             return "Raise running app"
         case .runningWindow:
             return "Raise window"
+        case .tab:
+            return "Focus tab"
         }
     }
 }

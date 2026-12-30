@@ -37,7 +37,7 @@ final class CommandPaletteWindowController: CommandPaletteWindowControlling {
         let panel = window ?? makePanel()
         viewModel?.paletteOpened(currentApplication: currentApplication)
         center(panel)
-        NSApplication.shared.activate(ignoringOtherApps: true)
+        NSApplication.shared.activate()
         panel.makeKeyAndOrderFront(nil)
     }
 
@@ -125,6 +125,8 @@ private final class CommandPalettePanel: NSPanel {
         guard isVisible, let key = PaletteKey(event: event) else { return false }
 
         switch key {
+        case .toggleMode:
+            if !event.isARepeat { paletteViewModel?.toggleMode() }
         case .down:
             paletteViewModel?.selectNext()
         case .up:
@@ -141,17 +143,20 @@ private final class CommandPalettePanel: NSPanel {
 }
 
 enum PaletteKey: Equatable {
+    case toggleMode
     case up
     case down
     case submit
     case escape
 
     init?(event: NSEvent) {
-        self.init(keyCode: event.keyCode)
+        self.init(keyCode: event.keyCode, modifiers: event.modifierFlags)
     }
 
-    init?(keyCode: UInt16) {
+    init?(keyCode: UInt16, modifiers: NSEvent.ModifierFlags = []) {
         switch keyCode {
+        case 48 where modifiers.intersection([.command, .control, .option, .shift]).isEmpty:
+            self = .toggleMode
         case 53:
             self = .escape
         case 36, 76:

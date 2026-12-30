@@ -11,17 +11,35 @@ struct CommandPaletteView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TextField("Run or raise...", text: $viewModel.query)
-                .textFieldStyle(.plain)
-                .font(.system(size: 22, weight: .medium))
-                .focused($isSearchFocused)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 16)
-                .onSubmit {
-                    Task { await viewModel.runSelectedCommand() }
-                }
+            HStack(spacing: 12) {
+                TextField(viewModel.mode == .tabs ? "Search tabs…" : "Search apps and windows…", text: $viewModel.query)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 22, weight: .medium))
+                    .focused($isSearchFocused)
+                    .onSubmit {
+                        Task { await viewModel.runSelectedCommand() }
+                    }
 
-            if let launchMessage = viewModel.launchMessage {
+                Button {
+                    viewModel.toggleMode()
+                    isSearchFocused = true
+                } label: {
+                    Label("Tabs", systemImage: "arrow.right.to.line")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(viewModel.mode == .tabs ? Color.white : Color.secondary)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(viewModel.mode == .tabs ? Color.accentColor : Color.secondary.opacity(0.12),
+                                    in: RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+                .help(viewModel.mode == .tabs ? "Tab to search apps and windows" : "Tab to search tabs")
+                .accessibilityValue(viewModel.mode == .tabs ? "On" : "Off")
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+
+            if let launchMessage = viewModel.message {
                 Text(launchMessage)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.orange)
@@ -66,7 +84,7 @@ struct CommandPaletteView: View {
                         }
                     }
                 } else if viewModel.shouldShowLoadingState {
-                    PaletteStateLabel(text: "Refreshing apps and windows...")
+                    PaletteStateLabel(text: viewModel.mode == .tabs ? "Finding tabs…" : "Refreshing apps and windows...")
                 } else if viewModel.shouldShowEmptyState {
                     PaletteStateLabel(text: viewModel.emptyStateText)
                 }
@@ -76,9 +94,9 @@ struct CommandPaletteView: View {
                         .padding(10)
                 }
             }
-            .frame(height: 260)
+            .frame(maxHeight: .infinity)
         }
-        .frame(width: 560)
+        .frame(width: 560, height: 330)
         .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .shadow(radius: 24, y: 12)
@@ -134,6 +152,8 @@ private struct CommandRow: View {
             return .green
         case .runningWindow:
             return .orange
+        case .tab:
+            return .purple
         }
     }
 
@@ -164,6 +184,10 @@ private struct AppIconView: View {
 
     private var icon: NSImage {
         switch activationTarget {
+        case .tab(let target):
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: target.bundleIdentifier) {
+                return NSWorkspace.shared.icon(forFile: url.path)
+            }
         case .installedApplication(_, let applicationURL):
             if let applicationURL {
                 return NSWorkspace.shared.icon(forFile: applicationURL.path)

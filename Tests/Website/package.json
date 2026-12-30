@@ -1,0 +1,6 @@
+{
+  "name": "run-or-raise-site-tests",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "jsdom": "31.3.0" }
+}
