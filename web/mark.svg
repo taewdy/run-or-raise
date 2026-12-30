@@ -1,0 +1,19 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="0" x2=".9" y1="0" y2="1">
+      <stop stop-color="#beafff"/><stop offset=".42" stop-color="#865ef8"/><stop offset="1" stop-color="#4b24ca"/>
+    </linearGradient>
+    <linearGradient id="glow" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#311479" stop-opacity=".52"/>
+    </linearGradient>
+    <linearGradient id="panel" x2=".25" y2="1">
+      <stop stop-color="#f4ecff" stop-opacity=".95"/><stop offset="1" stop-color="#cbbeff" stop-opacity=".47"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="7" width="244" height="244" rx="58" fill="#3f249e"/>
+  <rect x="7" y="5" width="242" height="242" rx="57" fill="url(#tile)" stroke="url(#glow)" stroke-width="3"/>
+  <path d="M43 111v78q0 22 22 22h99q20 0 20-20v-6H83q-14 0-14-14V90h-4q-22 0-22 21" fill="#35208c" opacity=".5"/>
+  <path d="M43 105v80q0 20 20 20h97q19 0 19-20v-6H85q-17 0-17-17V85h-6q-19 0-19 20" fill="url(#panel)"/>
+  <rect x="81" y="52" width="134" height="114" rx="21" fill="#312077" fill-opacity=".24" stroke="white" stroke-width="12"/>
+  <path d="m124 130 48-46m-42 0h42v42" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
