@@ -52,6 +52,8 @@ npm --prefix Tests/Website ci
 npm --prefix Tests/Website test
 ```
 
+Google Analytics is configured in `web/analytics.js` and runs only on the production hostname. It stays off while `measurementId` is empty. Downloads are recorded as `app_download` events. Any new analytics host also needs to be allowed in the Content-Security-Policy in `web/_headers`.
+
 Review the contents of `web/` before uploading. The custom domain is configured in `wrangler.jsonc`. Run these commands from the repository root with the Cloudflare account for msxsoftware.com.
 
 ```bash

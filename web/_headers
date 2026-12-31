@@ -1,7 +1,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'; connect-src 'none'
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'; script-src 'self' https://*.googletagmanager.com; img-src 'self' https://*.googletagmanager.com https://*.google-analytics.com; connect-src https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /downloads/RunOrRaise-0.1.0.zip
